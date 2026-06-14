@@ -2,6 +2,7 @@
 .env
 *.env
 !*.env.example
+mobile/src/lib/config.ts
 
 # 개인 사진 — 절대 커밋 금지 (전신사진/아이템 이미지)
 phase0/test_images/full_body/*
