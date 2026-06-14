@@ -42,6 +42,14 @@
           }
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "판정 카드를 카메라롤에 저장합니다.",
+          "savePhotosPermission": "판정 카드를 카메라롤에 저장합니다.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
       "expo-asset"
     ],
     "experiments": {
