@@ -1,0 +1,24 @@
+# 비밀키
+.env
+*.env
+!*.env.example
+
+# 개인 사진 — 절대 커밋 금지 (전신사진/아이템 이미지)
+phase0/test_images/full_body/*
+phase0/test_images/items/*
+!phase0/test_images/full_body/.gitkeep
+!phase0/test_images/items/.gitkeep
+
+# 평가 결과 출력물
+phase0/results/
+
+# 파이썬
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
