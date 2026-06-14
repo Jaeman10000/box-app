@@ -13,16 +13,35 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Paywall from '@/components/Paywall';
 import { evaluate } from '@/lib/evaluate';
 import { C } from '@/lib/palette';
 import { pickFromCamera, pickFromLibrary } from '@/lib/pickImage';
 import { addItem, removeItem, setLastResult, useStore } from '@/lib/store';
+import {
+  canEvaluate,
+  recordEvaluation,
+  remainingFree,
+  useSubscription,
+} from '@/lib/subscription';
 import type { Tone } from '@/lib/prompts';
 
 export default function Home() {
   const { basePhoto, items } = useStore();
+  const { isPro } = useSubscription(); // 구독/카운트 변경 시 리렌더 → remainingFree() 최신값
   const [toneOpen, setToneOpen] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(false);
   const [loadingTone, setLoadingTone] = useState<Tone | null>(null);
+
+  const left = remainingFree();
+
+  function onEvaluatePress() {
+    if (canEvaluate()) {
+      setToneOpen(true);
+    } else {
+      setPaywallOpen(true);
+    }
+  }
 
   function addItemFlow() {
     Alert.alert('아이템 담기', '옷 사진을 어떻게 추가할까요?', [
@@ -46,6 +65,7 @@ export default function Home() {
     try {
       setLoadingTone(tone);
       const result = await evaluate(tone, basePhoto, items);
+      await recordEvaluation(); // 풀 평가 1회 소진 (구독 중이면 무시됨)
       setLastResult(result);
       setToneOpen(false);
       router.push('/result');
@@ -100,9 +120,14 @@ export default function Home() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Pressable style={styles.cta} onPress={() => setToneOpen(true)}>
+        <Pressable style={styles.cta} onPress={onEvaluatePress}>
           <Text style={styles.ctaText}>평가받기</Text>
         </Pressable>
+        {!isPro && (
+          <Text style={styles.freeLeft}>
+            {left > 0 ? `무료 평가 ${left}회 남음` : '무료 평가 모두 사용 · 구독하면 무제한'}
+          </Text>
+        )}
       </View>
 
       <Modal visible={toneOpen} transparent animationType="fade" onRequestClose={() => setToneOpen(false)}>
@@ -144,6 +169,8 @@ export default function Home() {
           </View>
         </Pressable>
       </Modal>
+
+      <Paywall visible={paywallOpen} onClose={() => setPaywallOpen(false)} />
     </SafeAreaView>
   );
 }
@@ -195,6 +222,7 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 12, borderTopWidth: 1, borderTopColor: C.cardBorder },
   cta: { backgroundColor: C.accent, borderRadius: 16, paddingVertical: 18, alignItems: 'center' },
   ctaText: { color: '#111', fontWeight: '800', fontSize: 17 },
+  freeLeft: { color: C.textDim, fontSize: 12.5, textAlign: 'center', marginTop: 10 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: C.card,
